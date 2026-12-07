@@ -1,0 +1,323 @@
+% Junde Li (2021), "Understanding the Star Forming Activity of Galaxies in the Early Universe
+% Using a Large Narrowband Imaging Dataset". Retypeset in LaTeX, December 2026.
+% Compile with: pdflatex li_2021_paper.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{charter}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\itshape}{}{0em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\newcommand{\Msun}{M_\odot}
+\newcommand{\OII}{[O\,\textsc{ii}]}
+\newcommand{\OIII}{[O\,\textsc{iii}]}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries Understanding the Star Forming Activity of Galaxies\\[2pt]
+  in the Early Universe Using a Large Narrowband Imaging Dataset}\\[14pt]
+  {\large Junde Li}\\[4pt]
+  {\small High School Affiliated to Renmin University of China, Beijing, China\\
+  Now at the University of Edinburgh \,$\cdot$\,
+  \href{mailto:s2486436@ed.ac.uk}{s2486436@ed.ac.uk} \,$\cdot$\,
+  \href{https://github.com/imnotljd/galaxy-spectral-stacking}{github.com/imnotljd/galaxy-spectral-stacking}}\\[6pt]
+  {\small\itshape Written October 2021 for the S.T. Yau High School Science Award; retypeset December 2026.
+  Corrections are listed at the end.}
+\end{center}
+
+\vspace{4pt}
+\begin{quote}
+\small
+\textbf{Abstract.}
+Known as ``Island Universes'' by Immanuel Kant, the beautiful galaxies in the night sky have
+fascinated humankind for long. However, it remains an open question how they have formed and
+evolved from the early Universe to now. In this paper, we investigate the star formation
+activity of the galaxies when the Universe was at half of its current age, with a novel
+data-driven method. The analyses are based on the publicly available narrow-band imaging dataset
+from the CANDELS/SHARDS survey (Barro et al.\ 2019). We measure the shapes of the spectra for
+thousands of distant galaxies which span a wide range of stellar mass, from $10^7$ to $10^{11}$
+solar masses ($\Msun$). Then, we infer the star forming activities inside these galaxies from
+the rest-frame optical \OII{} and \OIII{} emission lines, which originate from the hot nebular
+gas around the new-born stars inside the galaxies.
+
+We find that low-mass galaxies have relatively strong emission lines. On the contrary,
+high-mass galaxies have weaker oxygen emission lines. These findings indicate that low-mass
+galaxies have a larger fraction of newly born stars and relatively stronger star forming
+activity per unit stellar mass, whereas high-mass galaxies have a smaller fraction and weaker
+star forming activity. In other words, low-mass galaxies were building up their stellar
+components at a higher rate than the high-mass galaxies at this epoch of the Universe.
+\end{quote}
+
+\section{Introduction}
+
+Galaxies are among the most beautiful celestial objects in the sky. Among them are our own Milky
+Way and the Andromeda Galaxy, which are visible with the naked eye. It is human nature to be
+curious about how they came into being.
+
+We now know from theoretical models that galaxies started to form a long while ago, billions
+of years back in time, when the Universe was not more than half of its age today. However, a
+standing question in astronomy and astrophysics is how exactly this formation process has
+happened.
+
+The question cannot be solved without studying the physical properties of a large number of
+galaxies, both in the nearby Universe and, most importantly, in the early Universe. Light travels
+in space with a finite speed, 299,792.458\,km/s. For observers, the more distant the galaxies
+are, the further back in time their light came from. Therefore, by studying galaxies at great
+distances, we will be able to study galaxies back in time.
+
+From the observational perspective, we need to measure the flux density of distant galaxies as
+a function of the wavelength in the galaxy's rest frame (rest-frame wavelength). This shall be
+done with a galaxy sample of a few thousand or more so that we can get a comprehensive and
+\emph{statistical} understanding of their physical properties. The traditional way to measure
+the flux density as a function of wavelength is through spectroscopy. However, current
+spectroscopic data, which take as much as hours of observation from a 10-meter class telescope
+to obtain for a few tens of galaxies, struggle to provide such a large sample.
+
+An alternative and innovative way to measure the flux density for thousands of galaxies is
+through imaging. Telescopes can take images of hundreds or even thousands of galaxies at a single
+time, compared to a few tens of galaxies if using spectroscopy. With such high efficiency, we are
+able to observe thousands of galaxies within a reasonable time for a major telescope (a few
+months or years). Furthermore, if the imaging can be taken in multiple filters, we will be able
+to know the flux densities over many wavelength intervals and hence know how the flux density
+changes with wavelength. Finally, due to the redshift effect, which is caused by the expansion of
+the Universe, an imaging filter which has a certain range in the observed wavelength samples
+different rest-frame wavelengths for galaxies at different distances/redshifts (see the Method
+section for the explanation). By observing $N$ similar galaxies which are at slightly different
+distances, a single filter is able to probe the flux density at $N$ different rest-frame
+wavelengths. Using the imaging data in multiple filters for thousands of galaxies or more, we will
+be able to measure the galaxy flux density highly efficiently at many different wavelengths.
+
+We want to acknowledge several pioneering works that have used this method to measure the galaxy
+flux density (Kriek et al.\ 2011; Forrest et al.\ 2018; Tran et al.\ 2020; Suess et al.\ 2021).
+For example, Forrest et al.\ (2018) used the imaging data from the ZFOURGE survey to study
+galaxies mainly in the range of $10^{8.5}$--$10^{11.0}$ solar masses regarding the total mass of
+stars inside galaxies (stellar mass). This work builds upon the merit of these studies and
+applies a similar methodology to a significantly larger dataset. The sample spans a factor of
+$10^4$ in stellar mass, reaching $10^7$ solar masses. With that, we are able to obtain a
+comprehensive view of a great diversity of galaxies when the Universe was only at around half of
+its current age.
+
+This paper is organized as follows. Section~2 introduces the dataset. Section~3 gives an overview
+of how the galaxy synthetic spectra are constructed by stacking the fluxes of thousands of
+galaxies from imaging. Section~4 describes the sample selection process. Section~5 provides our
+main results. Section~6 presents the conclusion.
+
+\section{Data}
+
+\subsection{The CANDELS survey}
+
+The galaxies studied in the paper were first identified from the \emph{HST} imaging data through
+the CANDELS survey (the Cosmic Assembly Near-infrared Deep Extragalactic Legacy Survey; Koekemoer
+et al.\ 2011). The CANDELS survey utilizes the near-infrared imaging capability of \emph{HST} and
+has obtained deep imaging data from 5 regions of the sky. We study galaxies inside one of the
+regions for this paper, the GOODS-North field, which overlaps with the ground-based SHARDS survey
+(see below). A list of the galaxies detected from the CANDELS survey, along with their
+coordinates and fluxes from the SHARDS survey, is publicly available from the CANDELS website
+(\url{https://archive.stsci.edu/prepds/candels/}).
+
+\subsection{The SHARDS dataset}
+
+The narrowband imaging data used in this study are publicly available from the SHARDS survey
+(Survey for High-z Absorption Red and Dead Sources; P\'erez-Gonz\'alez et al.\ 2013; Barro et
+al.\ 2019). The survey was conducted from 2012 to 2015 with the 10.4-meter Gran Telescopio
+Canarias (GTC) telescope in Spain, and covers most of the sky region of the CANDELS/GOODS-North
+field. A total of 25 imaging filters were used for the observations, ranging from 500\,nm to
+950\,nm, and each of the filters has a wavelength range of around 15\,nm in the observed frame.
+
+Photometry of the galaxies originally detected from the CANDELS survey was conducted by Barro et
+al.\ (2019), which provides a public catalog that contains the flux and central wavelength values
+for each imaging filter of each galaxy. In addition, the redshift of each galaxy in GOODS-N is
+also provided in the catalog. The redshifts are either inferred by fitting a template spectrum to
+the multi-band imaging data from the CANDELS and SHARDS surveys or obtained from previous
+spectroscopic observations. Further details of the relevant observations, photometric
+measurements, and redshift measurements can all be found in Barro et al.\ (2019).
+
+\section{Method}
+
+\subsection{Converting observed wavelength to rest-frame wavelength using redshift}
+
+The redshift of a galaxy is caused by its movement relative to the Earth due to the expansion of
+the Universe. It is described by the equation
+\begin{equation}
+  \lambda_0 = \frac{\lambda_{\mathrm{obs}}}{1 + z},
+\end{equation}
+where $\lambda_{\mathrm{obs}}$ is the observed wavelength and $\lambda_0$ is the wavelength of
+the original wave emitted (i.e., the rest-frame wavelength). It is suggested by Hubble's law
+(Hubble 1929) that the Universe is always expanding and the velocity of distant galaxies moving
+away is proportional to their distance from the Earth.
+
+With this formula, rest-frame wavelengths can be calculated using galaxy redshifts and the
+observed wavelengths of the SHARDS imaging filters. At $z=1$, the filter wavelengths are from
+250\,nm to 475\,nm in the rest frame.
+
+\subsection{Linear interpolation}
+
+After the rest-frame wavelengths of each filter of a galaxy are calculated using the redshift,
+the galaxy fluxes at a common grid of rest-frame wavelength values are inferred.
+
+This is done through linear interpolation, which estimates a flux value at a certain wavelength
+from the available fluxes of the imaging filters as follows. For example, if we have the
+rest-frame wavelengths and fluxes of two imaging filters, $(\lambda_1, f_1)$ and
+$(\lambda_2, f_2)$, where $\lambda$ is the wavelength of the filter used and $f$ is the flux
+density, the flux $f_3$ at a wavelength $\lambda_3$ of the galaxy would be
+\begin{equation}
+  f_3 = f_1 + \frac{(\lambda_3 - \lambda_1)(f_2 - f_1)}{\lambda_2 - \lambda_1}.
+\end{equation}
+
+The calculation is done using Python. We calculate the flux values at 2001 equally spaced
+wavelengths between 250 and 550\,nm in the rest frame.
+
+After the interpolation, the flux values at the same wavelengths for the galaxies in our sample
+are added to get the averaged spectrum, i.e., the flux as a function of the rest-frame
+wavelength.
+
+\section{Sample Selection}
+
+The galaxies are selected based on their total stellar mass from Barro et al.\ (2019). The
+stellar masses are presented in logarithmic scales for the remaining part of the paper.
+
+A total of 13,984 galaxies that have masses between $10^7$ and $10^{11}$ solar masses and
+redshifts between 0.5 and 1.5 are selected. We choose this redshift range for practical reasons:
+since the filters have fixed ranges of observed wavelength, in order to see the \OII{} and
+\OIII{} emission lines, the rest-frame wavelengths must be within a range that covers the \OII{}
+and \OIII{} emission lines at around 370\,nm and 500\,nm. These emission lines are generated
+around the newly born stars in these galaxies (e.g., Charlot \& Longhetti 2001). The galaxies
+with redshifts over 0.5 and below 1.5 satisfy the requirement.
+
+There are some galaxies, owing to the sensitivity limit of the telescope, with zero flux density
+values in one or more filters of the SHARDS catalog. These galaxies are removed from the final
+sample.
+
+As a result, a total of 579, 2812, 1794, and 695 galaxies are used in the analyses in this
+paper, for the logarithmic mass ranges of [7, 8], [8, 9], [9, 10] and [10, 11], respectively. We
+show the \emph{HST} RGB images of a random selection of the sample galaxies in Figure~1, two for
+each mass bin.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_hst_cutouts.jpg}
+  \caption{Galaxy Hubble images from SAOImage DS9. The galaxies are in the very center of each
+  picture. The length of each side of the pictures is 7\,arcsec. The red, green, and blue filters
+  used in the pictures are the F160W, F850LP and F606W filters, respectively.}
+\end{figure}
+
+\section{Results}
+
+Our main results are presented in Figure~2. The x axis is the wavelength in the rest frame,
+whereas the y axis is the flux density. Two oxygen emission lines, as indicated by the vertical
+dashed lines, can be found in the spectrum, \OII{}\,3727\,\AA{} and \OIII{}\,5007\,\AA{}
+(1\,\AA{} = 0.1\,nm). Lines that have different colors represent different mass ranges of the
+galaxies in logarithmic scale.
+
+We find that low-mass galaxies have relatively strong emission lines, which means that in these
+galaxies, there are abundant newly born stars relative to their total number of stars (or stellar
+mass). On the contrary, the emission lines of the high-mass galaxies are relatively weak, which
+means that the numbers of newly born stars in these galaxies are smaller, compared to the
+low-mass galaxies.
+
+Besides having stronger emission lines, low-mass galaxies are overall fainter, as can be seen
+from the overall location of the whole spectrum in the figure, whereas high-mass galaxies are
+brighter.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig2_stacked_spectra_2021.png}
+  \caption{The spectrum of the galaxies from the CANDELS survey, ranging from $10^7$--$10^8$,
+  $10^8$--$10^9$, $10^9$--$10^{10}$ and $10^{10}$--$10^{11}$ solar masses respectively, as shown
+  in the plot. Fluxes of the galaxies in each range of mass are averaged using linear
+  interpolation to generate the spectra presented. Two oxygen emission lines can be found in the
+  spectrum, \OII{}\,3727\,\AA{} and \OIII{}\,5007\,\AA{} (1\,\AA{} = 0.1\,nm). The two emission
+  lines become stronger at lower mass ranges.}
+\end{figure}
+
+We show a physical interpretation of the galaxies at different masses as two cartoons in
+Figure~3. The low-mass galaxies and high-mass galaxies, all at $z=1$, are presented on the left
+and right, respectively. As shown in the figure, the low-mass galaxies are filled with new-born
+stars, while on the contrary, high-mass galaxies are filled with old stars. Gas emitting \OII{}
+and \OIII{} lines surrounds the new-born stars.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/fig3_cartoon.png}
+  \caption{According to our results from the stacked spectra, low-mass galaxies have a larger
+  fraction of young stars, which emit \OII{} and \OIII{} emission lines that can be seen as the
+  bumps in Figure~2, whereas high-mass galaxies have smaller fractions of them but a large number
+  of older stars.}
+\end{figure}
+
+\section{Conclusion}
+
+We study the star formation properties of galaxies at the time the Universe was around half of
+its current age ($z\sim1$). The vast amount of data used enables us to study galaxies which span
+a large range in stellar mass, from $10^7\,\Msun$ to $10^{11}\,\Msun$.
+
+We measure the spectra of galaxies in several mass bins using the narrow-band imaging data from
+the CANDELS/SHARDS multiwavelength catalog (Barro et al.\ 2019). Galaxies in the redshift range
+of 0.5--1.5 are selected such that their \OII{} and \OIII{} emission lines are within the
+wavelength range of the imaging filters. The fluxes in multiple imaging filters for individual
+galaxies are first interpolated to match the same values of rest-frame wavelength, and then
+added together to generate a stacked spectrum for each mass range.
+
+Relatively strong emission lines can be found in low-mass galaxies, which means that in these
+galaxies, there are abundant newly born stars relative to their total number of stars. The
+emission lines found in high-mass galaxies are relatively weak, which means that there are small
+fractions of newly born stars in these galaxies, compared to the low-mass galaxies. In other
+words, low-mass galaxies were building up their stellar components at a higher rate than the
+high-mass galaxies at this epoch of the Universe.
+
+\section*{References}
+{\small
+\setlength{\parskip}{2pt}
+Barro, G. et al.\ 2019, ApJS, 243, 22\\
+Charlot, S. \& Longhetti, M. 2001, MNRAS, 323, 887\\
+Forrest, B. et al.\ 2018, ApJ, 863, 131\\
+Hubble, E. P. 1929, PNAS, 15, 168\\
+Koekemoer, A. M. et al.\ 2011, ApJS, 197, 36\\
+Kriek, M. et al.\ 2011, ApJ, 743, 168\\
+P\'erez-Gonz\'alez, P. G. et al.\ 2013, ApJ, 762, 46\\
+Suess, K. A. et al.\ 2021, ApJ, 915, 87\\
+Tran, K.-V. H. et al.\ 2020, ApJ, 898, 45
+}
+
+\section*{Notes on this version (December 2026)}
+{\small
+The text is the October 2021 draft, retypeset. Apart from small grammar and typo fixes (e.g.\
+``500 mn'' to ``500 nm'', ``Forrest et a.''\ to ``Forrest et al.''), these changes were made:
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item Contact details updated, and section numbers added to match the outline in Section~1.
+  \item Section~4: the draft said 4,014 galaxies were selected; the catalogue holds 13,984
+        galaxies in these mass and redshift ranges (4,015 is the count for $10^7$--$10^8\,\Msun$
+        alone).
+  \item Section~3: the draft gave the rest-frame range at $z=1$ as 265--475\,nm; the filters
+        give about 250--475\,nm.
+  \item Section~1: the speed of light was given as 299,792,458\,km/s; it is 299,792.458\,km/s.
+  \item Figure~2 caption: the draft listed a fifth mass range, $10^{11}$--$10^{12}\,\Msun$, that
+        is not in the figure. Figure~3 caption: ``bumps in Figure~3'' corrected to Figure~2.
+  \item P\'erez-Gonz\'alez et al.\ (2013), cited in Section~2, added to the references.
+\end{itemize}
+A 2026 re-analysis of the same data
+(\href{https://github.com/imnotljd/galaxy-spectral-stacking}{github.com/imnotljd/galaxy-spectral-stacking})
+reproduces these results exactly and finds two problems with the method of Section~3: the
+interpolation holds each galaxy's end values constant outside its wavelength coverage, and
+non-detections are averaged as if measured. It also finds that the step near 370\,nm is partly
+the Balmer break (364.6\,nm), not \OII{} alone. With those fixed, the main conclusion holds: the
+\OIII{}+H$\beta$ equivalent width falls from about 65\,\AA{} at $10^7$--$10^8\,\Msun$ to no net
+emission at $10^{10}$--$10^{11}\,\Msun$.
+}
+
+\end{document}
